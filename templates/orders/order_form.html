@@ -7,7 +7,7 @@
       <div class="card-body p-4">
         <h3 class="mb-3">{{ title }}</h3>
         <p class="text-muted small">Total price = estimated weight × the service's price per kg.</p>
-        <form method="post" novalidate>
+        <form method="post" novalidate onsubmit="this.querySelector('button[type=submit]').disabled = true;">
           {% csrf_token %}
           {% include 'accounts/_form_fields.html' %}
           <button type="submit" class="btn btn-primary">Save order</button>
