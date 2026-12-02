@@ -65,3 +65,10 @@ Customers book laundry pickups and track their orders; admins manage services an
 ## Test accounts
 - Admin: see the completion report
 - Customer: register through the registration form
+
+## Running the tests
+```
+python manage.py test
+```
+Run only one app: `python manage.py test orders` or `python manage.py test accounts`.
+The suite covers valid and invalid input, login required, blocked access to another user's order, role checks, CSRF, status rules, and the custom error pages.
