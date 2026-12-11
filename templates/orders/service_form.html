@@ -1,18 +1,16 @@
 {% extends 'base.html' %}
 {% block title %}{{ title }} - LabaHub{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-8 col-lg-6">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h3 class="mb-3">{{ title }}</h3>
-        <form method="post" novalidate>
-          {% csrf_token %}
-          {% include 'accounts/_form_fields.html' %}
-          <button type="submit" class="btn btn-primary">Save</button>
-          <a href="{% url 'service_list' %}" class="btn btn-secondary">Cancel</a>
-        </form>
-      </div>
+<div class="auth-wrap" style="max-width: 560px;">
+  <div class="card">
+    <div class="card-body p-4 p-md-5">
+      <h3 class="fw-bold mb-4"><i class="bi bi-tags me-2 text-primary"></i>{{ title }}</h3>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'accounts/_form_fields.html' %}
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="{% url 'service_list' %}" class="btn btn-light">Cancel</a>
+      </form>
     </div>
   </div>
 </div>

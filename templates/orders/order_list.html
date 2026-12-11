@@ -1,26 +1,24 @@
 {% extends 'base.html' %}
 {% block title %}Orders - LabaHub{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h3 class="mb-0">{% if user.role == 'admin' %}All Orders{% else %}My Orders{% endif %}</h3>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+  <div>
+    <h2 class="fw-bold mb-0">{% if user.role == 'admin' %}All Orders{% else %}My Orders{% endif %}</h2>
+    <div class="text-muted">Filter by status to find what you need</div>
+  </div>
   {% if user.role == 'customer' %}
-    <a href="{% url 'order_create' %}" class="btn btn-primary">+ New order</a>
+    <a href="{% url 'order_create' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>New order</a>
   {% endif %}
 </div>
 
-<form method="get" class="row g-2 mb-3">
-  <div class="col-auto">
-    <select name="status" class="form-select">
-      <option value="">All statuses</option>
-      {% for value, label in statuses %}
-        <option value="{{ value }}" {% if value == selected %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-  </div>
-  <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Filter</button></div>
-</form>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{% url 'order_list' %}" class="btn btn-sm {% if not selected %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+  {% for value, label in statuses %}
+    <a href="?status={{ value }}" class="btn btn-sm {% if value == selected %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
 
-<div class="card shadow-sm">
+<div class="card">
   {% if user.role == 'admin' %}
     {% include 'orders/_order_table.html' with show_customer=True %}
   {% else %}

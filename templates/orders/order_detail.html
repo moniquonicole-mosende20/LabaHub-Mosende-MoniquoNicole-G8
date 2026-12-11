@@ -1,66 +1,77 @@
 {% extends 'base.html' %}
 {% block title %}Order #{{ order.pk }} - LabaHub{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h2 class="fw-bold mb-0">Order #{{ order.pk }}</h2>
+  <span class="badge bg-{{ order.badge_class }} fs-6">{{ order.get_status_display }}</span>
+</div>
+
+{% if order.status != 'cancelled' %}
+<div class="card mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between text-center">
+    <div class="flex-fill"><i class="bi bi-circle-fill text-primary"></i><div class="small fw-semibold">Pending</div></div>
+    <div class="flex-fill"><i class="bi bi-circle-fill {% if order.status == 'washing' or order.status == 'ready' or order.status == 'completed' %}text-primary{% else %}text-secondary-emphasis opacity-25{% endif %}"></i><div class="small fw-semibold">Washing</div></div>
+    <div class="flex-fill"><i class="bi bi-circle-fill {% if order.status == 'ready' or order.status == 'completed' %}text-primary{% else %}text-secondary-emphasis opacity-25{% endif %}"></i><div class="small fw-semibold">Ready</div></div>
+    <div class="flex-fill"><i class="bi bi-circle-fill {% if order.status == 'completed' %}text-primary{% else %}text-secondary-emphasis opacity-25{% endif %}"></i><div class="small fw-semibold">Completed</div></div>
+  </div>
+</div></div>
+{% endif %}
+
+<div class="row g-3">
   <div class="col-lg-8">
-    <div class="card shadow-sm mb-3">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <h3 class="mb-0">Order #{{ order.pk }}</h3>
-          <span class="badge bg-{{ order.badge_class }} fs-6">{{ order.get_status_display }}</span>
-        </div>
-        <ul class="list-group mb-3">
-          {% if user.role == 'admin' %}
-            <li class="list-group-item"><strong>Customer:</strong> {{ order.customer.get_full_name|default:order.customer.username }} ({{ order.customer.email }})</li>
-          {% endif %}
-          <li class="list-group-item"><strong>Service:</strong> {{ order.service.name }} (₱{{ order.service.price_per_kg }}/kg)</li>
-          <li class="list-group-item"><strong>Estimated weight:</strong> {{ order.weight_kg }} kg</li>
-          <li class="list-group-item"><strong>Total price:</strong> ₱{{ order.total_price }}</li>
-          <li class="list-group-item"><strong>Pickup address:</strong> {{ order.pickup_address }}</li>
-          <li class="list-group-item"><strong>Pickup date:</strong> {{ order.pickup_date|date:"M d, Y" }}</li>
-          <li class="list-group-item"><strong>Notes:</strong> {{ order.notes|default:"None" }}</li>
-          <li class="list-group-item"><strong>Placed on:</strong> {{ order.created_at|date:"M d, Y h:i A" }}</li>
-        </ul>
-
-        <a href="{% url 'order_list' %}" class="btn btn-secondary">Back to orders</a>
-
-        {% if user.role == 'customer' %}
-          {% if order.is_pending %}
-            <a href="{% url 'order_update' order.pk %}" class="btn btn-primary">Edit</a>
-            <form method="post" action="{% url 'order_cancel' order.pk %}" class="d-inline"
-                  onsubmit="return confirm('Cancel this order?');">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-warning">Cancel order</button>
-            </form>
-          {% endif %}
-          {% if order.status == 'cancelled' %}
-            <form method="post" action="{% url 'order_delete' order.pk %}" class="d-inline"
-                  onsubmit="return confirm('Delete this order permanently?');">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-outline-danger">Delete</button>
-            </form>
-          {% endif %}
+    <div class="card h-100"><div class="card-body p-4">
+      <div class="row g-4">
+        {% if user.role == 'admin' %}
+        <div class="col-sm-6"><div class="text-muted small">Customer</div><div class="fw-semibold">{{ order.customer.get_full_name|default:order.customer.username }}</div><div class="small text-muted">{{ order.customer.email }}</div></div>
         {% endif %}
+        <div class="col-sm-6"><div class="text-muted small">Service</div><div class="fw-semibold">{{ order.service.name }}</div><div class="small text-muted">₱{{ order.service.price_per_kg }} / kg</div></div>
+        <div class="col-sm-6"><div class="text-muted small">Estimated weight</div><div class="fw-semibold">{{ order.weight_kg }} kg</div></div>
+        <div class="col-sm-6"><div class="text-muted small">Pickup date</div><div class="fw-semibold">{{ order.pickup_date|date:"M d, Y" }}</div></div>
+        <div class="col-12"><div class="text-muted small">Pickup address</div><div class="fw-semibold">{{ order.pickup_address }}</div></div>
+        <div class="col-12"><div class="text-muted small">Notes</div><div>{{ order.notes|default:"None" }}</div></div>
+        <div class="col-12 text-muted small">Placed on {{ order.created_at|date:"M d, Y h:i A" }}</div>
       </div>
-    </div>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-body p-4 text-center">
+      <div class="text-muted small">Total price</div>
+      <div class="display-6 fw-bold">₱{{ order.total_price }}</div>
+    </div></div>
+
+    {% if user.role == 'customer' %}
+    <div class="card mb-3"><div class="card-body d-grid gap-2">
+      {% if order.is_pending %}
+        <a href="{% url 'order_update' order.pk %}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Edit order</a>
+        <form method="post" action="{% url 'order_cancel' order.pk %}" onsubmit="return confirm('Cancel this order?');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-warning w-100"><i class="bi bi-x-circle me-1"></i>Cancel order</button>
+        </form>
+      {% endif %}
+      {% if order.status == 'cancelled' %}
+        <form method="post" action="{% url 'order_delete' order.pk %}" onsubmit="return confirm('Delete this order permanently?');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-trash me-1"></i>Delete order</button>
+        </form>
+      {% endif %}
+    </div></div>
+    {% endif %}
 
     {% if user.role == 'admin' %}
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h5>Update status</h5>
-        <form method="post" action="{% url 'order_status_update' order.pk %}" class="row g-2">
-          {% csrf_token %}
-          <div class="col-sm-8">{{ status_form.status }}</div>
-          <div class="col-sm-4"><button type="submit" class="btn btn-primary w-100">Update</button></div>
-        </form>
-        <form method="post" action="{% url 'order_delete' order.pk %}" class="mt-3"
-              onsubmit="return confirm('Delete this order permanently?');">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-outline-danger btn-sm">Delete order</button>
-        </form>
-      </div>
-    </div>
+    <div class="card mb-3"><div class="card-body p-4">
+      <h6 class="fw-bold">Update status</h6>
+      <form method="post" action="{% url 'order_status_update' order.pk %}" class="d-grid gap-2">
+        {% csrf_token %}
+        {{ status_form.status }}
+        <button type="submit" class="btn btn-primary">Update</button>
+      </form>
+      <form method="post" action="{% url 'order_delete' order.pk %}" class="mt-3" onsubmit="return confirm('Delete this order permanently?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Delete order</button>
+      </form>
+    </div></div>
     {% endif %}
+    <a href="{% url 'order_list' %}" class="btn btn-light w-100"><i class="bi bi-arrow-left me-1"></i>Back to orders</a>
   </div>
 </div>
 {% endblock %}
