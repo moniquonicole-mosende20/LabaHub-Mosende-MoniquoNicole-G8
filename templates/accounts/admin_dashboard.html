@@ -1,44 +1,40 @@
 {% extends 'base.html' %}
 {% block title %}Admin Dashboard - LabaHub{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h3 class="mb-0">Admin Dashboard</h3>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
   <div>
-    <a href="{% url 'order_list' %}" class="btn btn-primary">Manage orders</a>
-    <a href="{% url 'service_list' %}" class="btn btn-outline-primary">Manage services</a>
+    <h2 class="fw-bold mb-0">Admin Dashboard</h2>
+    <div class="text-muted">Overview of orders, revenue and customers</div>
+  </div>
+  <div>
+    <a href="{% url 'order_list' %}" class="btn btn-primary"><i class="bi bi-bag-check me-1"></i>Manage orders</a>
+    <a href="{% url 'service_list' %}" class="btn btn-outline-primary"><i class="bi bi-tags me-1"></i>Manage services</a>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3"><div class="card text-center shadow-sm"><div class="card-body">
-    <div class="display-6">{{ total_orders }}</div><div class="text-muted">Total orders</div>
-  </div></div></div>
-  <div class="col-6 col-lg-3"><div class="card text-center shadow-sm"><div class="card-body">
-    <div class="display-6">{{ pending_orders }}</div><div class="text-muted">Pending orders</div>
-  </div></div></div>
-  <div class="col-6 col-lg-3"><div class="card text-center shadow-sm"><div class="card-body">
-    <div class="display-6">₱{{ revenue }}</div><div class="text-muted">Completed revenue</div>
-  </div></div></div>
-  <div class="col-6 col-lg-3"><div class="card text-center shadow-sm"><div class="card-body">
-    <div class="display-6">{{ total_customers }}</div><div class="text-muted">Customers</div>
-  </div></div></div>
+  <div class="col-6 col-lg-3">{% include 'accounts/_stat_card.html' with icon='bi-bag' tone='primary' value=total_orders label='Total orders' %}</div>
+  <div class="col-6 col-lg-3">{% include 'accounts/_stat_card.html' with icon='bi-hourglass-split' tone='warning' value=pending_orders label='Pending orders' %}</div>
+  <div class="col-6 col-lg-3">{% include 'accounts/_stat_card.html' with icon='bi-cash-coin' tone='success' value=revenue label='Completed revenue (₱)' %}</div>
+  <div class="col-6 col-lg-3">{% include 'accounts/_stat_card.html' with icon='bi-people' tone='info' value=total_customers label='Customers' %}</div>
 </div>
 
-<div class="card shadow-sm mb-4">
-  <div class="card-header">Recent orders</div>
+<div class="card mb-4">
+  <div class="card-header"><i class="bi bi-clock-history me-2"></i>Recent orders</div>
   {% include 'orders/_order_table.html' with orders=recent_orders show_customer=True %}
 </div>
 
-<div class="card shadow-sm">
-  <div class="card-header">Recently registered users</div>
+<div class="card">
+  <div class="card-header"><i class="bi bi-person-plus me-2"></i>Recently registered users</div>
   <div class="table-responsive">
     <table class="table mb-0">
       <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
       <tbody>
         {% for u in recent_users %}
         <tr>
-          <td>{{ u.username }}</td><td>{{ u.email }}</td>
-          <td>{{ u.get_role_display }}</td><td>{{ u.date_joined|date:"M d, Y" }}</td>
+          <td class="fw-semibold">{{ u.username }}</td><td>{{ u.email }}</td>
+          <td><span class="badge bg-{% if u.role == 'admin' %}dark{% else %}primary{% endif %}">{{ u.get_role_display }}</span></td>
+          <td>{{ u.date_joined|date:"M d, Y" }}</td>
         </tr>
         {% endfor %}
       </tbody>
