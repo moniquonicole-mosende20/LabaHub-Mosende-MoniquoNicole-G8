@@ -4,43 +4,93 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}LabaHub{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧺</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bs-primary: #2A9D8F; --bs-primary-rgb: 42,157,143;
+      --bs-primary-bg-subtle: #DDF1EE; --bs-primary-text-emphasis: #1B6F65;
+      --bs-link-color: #1F7A6F; --bs-link-hover-color: #165B52;
+      --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    body { background: #F4F8FB; color: #22303C; min-height: 100vh; display: flex; flex-direction: column; }
+    main { flex: 1; }
+    .navbar-lh { background: linear-gradient(90deg, #1F3A5F, #25507A); }
+    .navbar-lh .navbar-brand { font-weight: 700; letter-spacing: .3px; }
+    .navbar-lh .nav-link { color: rgba(255,255,255,.78); font-weight: 500; border-radius: .5rem; padding: .5rem .85rem !important; }
+    .navbar-lh .nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
+    .navbar-lh .nav-link.active { color: #fff; background: rgba(255,255,255,.16); }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: #2A9D8F; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+    .card { border: 0; border-radius: 1rem; box-shadow: 0 2px 12px rgba(31,58,95,.08); }
+    .card-header { background: #fff; border-bottom: 1px solid #EEF2F6; font-weight: 600; border-radius: 1rem 1rem 0 0 !important; padding: 1rem 1.25rem; }
+    .btn { border-radius: .65rem; font-weight: 600; }
+    .btn-primary { --bs-btn-bg: #2A9D8F; --bs-btn-border-color: #2A9D8F; --bs-btn-hover-bg: #23867A; --bs-btn-hover-border-color: #23867A; --bs-btn-active-bg: #1F7A6F; --bs-btn-active-border-color: #1F7A6F; --bs-btn-disabled-bg: #2A9D8F; --bs-btn-disabled-border-color: #2A9D8F; }
+    .btn-outline-primary { --bs-btn-color: #1F7A6F; --bs-btn-border-color: #2A9D8F; --bs-btn-hover-bg: #2A9D8F; --bs-btn-hover-border-color: #2A9D8F; --bs-btn-hover-color: #fff; --bs-btn-active-bg: #23867A; --bs-btn-active-border-color: #23867A; }
+    .form-label { font-weight: 600; font-size: .9rem; }
+    .form-control, .form-select { border-radius: .65rem; padding: .6rem .85rem; border-color: #D5DEE7; }
+    .form-control:focus, .form-select:focus { border-color: #2A9D8F; box-shadow: 0 0 0 .2rem rgba(42,157,143,.2); }
+    .table thead th { background: #F7FAFC; color: #5B6B7A; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid #E6ECF2; }
+    .table > :not(caption) > * > * { padding: .9rem 1.1rem; }
+    .badge { border-radius: 50rem; font-weight: 600; padding: .45em .85em; }
+    .page-hero { background: linear-gradient(120deg, #1F3A5F, #2A9D8F); color: #fff; border-radius: 1.25rem; padding: 2rem; }
+    .stat-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+    .stat-value { font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+    .stat-label { color: #5B6B7A; font-size: .9rem; }
+    .empty-state { text-align: center; padding: 2.5rem 1rem; color: #5B6B7A; }
+    .empty-state i { font-size: 2.5rem; color: #9AA9B8; }
+    .auth-wrap { max-width: 460px; margin: 1.5rem auto; }
+    .auth-brand { width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg, #1F3A5F, #2A9D8F); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; margin: 0 auto 1rem; }
+    footer { color: #8493A3; font-size: .85rem; }
+  </style>
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark navbar-lh sticky-top">
   <div class="container">
-    <a class="navbar-brand fw-bold" href="{% url 'home' %}">LabaHub</a>
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}"><i class="bi bi-droplet-half"></i> LabaHub</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="nav">
-      <ul class="navbar-nav me-auto">
+      <ul class="navbar-nav me-auto gap-lg-1 mt-2 mt-lg-0">
         {% if user.is_authenticated %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'service_list' %}">Services</a></li>
           {% if user.role == 'admin' %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'admin_dashboard' %}">Admin Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'order_list' %}active{% endif %}" href="{% url 'order_list' %}"><i class="bi bi-bag-check me-1"></i>Orders</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'service_list' %}active{% endif %}" href="{% url 'service_list' %}"><i class="bi bi-tags me-1"></i>Services</a></li>
             {% if user.is_staff %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Manage Users</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}"><i class="bi bi-people me-1"></i>Manage Users</a></li>
             {% endif %}
           {% else %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'customer_dashboard' %}">My Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'customer_dashboard' %}active{% endif %}" href="{% url 'customer_dashboard' %}"><i class="bi bi-house me-1"></i>My Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'service_list' %}active{% endif %}" href="{% url 'service_list' %}"><i class="bi bi-tags me-1"></i>Services</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'order_list' %}active{% endif %}" href="{% url 'order_list' %}"><i class="bi bi-bag-check me-1"></i>My Orders</a></li>
           {% endif %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'order_list' %}">{% if user.role == 'admin' %}Orders{% else %}My Orders{% endif %}</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}">Profile</a></li>
         {% endif %}
       </ul>
-      <ul class="navbar-nav ms-auto align-items-lg-center">
+      <ul class="navbar-nav align-items-lg-center">
         {% if user.is_authenticated %}
-          <li class="nav-item navbar-text me-3">{{ user.username }} ({{ user.get_role_display }})</li>
-          <li class="nav-item">
-            <form method="post" action="{% url 'logout' %}">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
-            </form>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+              <span class="avatar">{{ user.username|slice:":1"|upper }}</span>
+              <span class="d-none d-lg-inline">{{ user.first_name|default:user.username }}</span>
+              <span class="badge bg-light text-dark">{{ user.get_role_display }}</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+              <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i>My profile</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+                </form>
+              </li>
+            </ul>
           </li>
         {% else %}
           <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'register' %}">Register</a></li>
+          <li class="nav-item"><a class="btn btn-light btn-sm ms-lg-2" href="{% url 'register' %}">Register</a></li>
         {% endif %}
       </ul>
     </div>
@@ -49,14 +99,22 @@
 
 <main class="container py-4">
   {% for message in messages %}
-    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-      {{ message }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show d-flex align-items-center gap-2 border-0 shadow-sm" role="alert">
+      <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'danger' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+      <div>{{ message }}</div>
+      <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
     </div>
   {% endfor %}
   {% block content %}{% endblock %}
 </main>
 
+<footer class="text-center py-4">LabaHub &middot; Laundry Order Management &copy; {% now "Y" %}</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.querySelectorAll('.alert-success').forEach(function (el) {
+    setTimeout(function () { bootstrap.Alert.getOrCreateInstance(el).close(); }, 5000);
+  });
+</script>
 </body>
 </html>
